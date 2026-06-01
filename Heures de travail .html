@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Application professionnelle de pointage des heures de travail">
+    <meta name="theme-color" content="#4B7FDC">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pointage">
+    
+    <title>Pointage des Heures ⏱️</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%234B7FDC' width='180' height='180' rx='40'/><text x='90' y='130' font-size='100' text-anchor='middle' fill='white' font-weight='bold'>⏱️</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%234B7FDC' width='180' height='180' rx='40'/><text x='90' y='130' font-size='100' text-anchor='middle' fill='white' font-weight='bold'>⏱️</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #4B7FDC;
+            --dark-blue: #2D5AA6;
+            --light-blue: #E8F1FF;
+            --white: #FFFFFF;
+            --gray-light: #F5F7FA;
+            --gray-dark: #6B7280;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--light-blue) 100%);
+            color: #1F2937;
+        }
+
+        #root {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .header h1 {
+            color: var(--primary-blue);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--gray-dark);
+            font-size: 0.95rem;
+        }
+
+        .month-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .month-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .month-btn:hover {
+            background: var(--dark-blue);
+            transform: scale(1.1);
+        }
+
+        .month-display {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 2px 12px rgba(75, 127, 220, 0.08);
+            animation: fadeInUp 0.6s ease-out;
+            border: 1px solid rgba(75, 127, 220, 0.1);
+        }
+
+        .card h2 {
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--light-blue);
+            background: var(--gray-light);
+            color: #1F2937;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(75, 127, 220, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(75, 127, 220, 0.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--light-blue) 0%, rgba(75, 127, 220, 0.05) 100%);
+            border-radius: 12px;
+            padding: 1.3rem;
+            border: 1px solid rgba(75, 127, 220, 0.2);
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--gray-dark);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            color: var(--primary-blue);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .day-header {
+            text-align: center;
+            color: var(--primary-blue);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            background: var(--gray-light);
+            border-radius: 8px;
+            padding: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+            position: relative;
+            font-size: 0.75rem;
+        }
+
+        .day-cell.other-month {
+            opacity: 0.3;
+            background: transparent;
+        }
+
+        .day-cell.has-entry {
+            background: linear-gradient(135deg, var(--light-blue) 0%, rgba(75, 127, 220, 0.1) 100%);
+            border-color: var(--primary-blue);
+        }
+
+        .day-cell.today {
+            border-color: var(--success);
+            font-weight: 600;
+        }
+
+        .day-cell:hover:not(.other-month) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(75, 127, 220, 0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .day-number {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .day-hours {
+            color: var(--success);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .day-indicator {
+            width: 6px;
+            height: 6px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            margin-top: 0.2rem;
+        }
+
+        .entries-list {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .entries-list h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .entry-item {
+            background: var(--gray-light);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .entry-item:hover {
+            background: linear-gradient(135deg, var(--light-blue) 0%, var(--gray-light) 100%);
+            transform: translateX(5px);
+        }
+
+        .entry-info {
+            flex: 1;
+        }
+
+        .entry-date {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .entry-time {
+            color: var(--gray-dark);
+            font-size: 0.9rem;
+        }
+
+        .entry-hours {
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 1rem;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-dark);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(75, 127, 220, 0.2);
+        }
+
+        .modal-content h3 {
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: var(--gray-light);
+            color: var(--gray-dark);
+        }
+
+        .btn-cancel:hover {
+            background: #E5E7EB;
+        }
+
+        .btn-confirm {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: var(--dark-blue);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .calendar-grid {
+                gap: 0.6rem;
+            }
+
+            .day-cell {
+                min-height: 70px;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        class TimeTracker {
+            constructor() {
+                this.entries = this.loadFromStorage();
+                this.hourlyRate = this.loadHourlyRate();
+                this.currentDate = new Date();
+                this.render();
+                this.attachEventListeners();
+            }
+
+            loadFromStorage() {
+                const data = localStorage.getItem('timeEntries');
+                return data ? JSON.parse(data) : [];
+            }
+
+            saveToStorage() {
+                localStorage.setItem('timeEntries', JSON.stringify(this.entries));
+            }
+
+            loadHourlyRate() {
+                const rate = localStorage.getItem('hourlyRate');
+                return rate ? parseFloat(rate) : 8; // 8€ par défaut
+            }
+
+            saveHourlyRate(rate) {
+                this.hourlyRate = parseFloat(rate);
+                localStorage.setItem('hourlyRate', this.hourlyRate.toString());
+                this.render();
+            }
+
+            addEntry(date, startTime, endTime) {
+                const start = new Date(`${date}T${startTime}`);
+                const end = new Date(`${date}T${endTime}`);
+                const hours = (end - start) / (1000 * 60 * 60);
+
+                if (hours > 0) {
+                    this.entries.push({
+                        id: Date.now(),
+                        date,
+                        startTime,
+                        endTime,
+                        hours: parseFloat(hours.toFixed(2))
+                    });
+                    this.entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    this.saveToStorage();
+                    this.render();
+                }
+            }
+
+            deleteEntry(id) {
+                this.entries = this.entries.filter(e => e.id !== id);
+                this.saveToStorage();
+                this.render();
+            }
+
+            getDaysInMonth(date) {
+                return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+            }
+
+            getFirstDayOfMonth(date) {
+                return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+            }
+
+            getEntriesForDate(date) {
+                return this.entries.filter(e => e.date === date);
+            }
+
+            getTotalHours() {
+                return this.entries.reduce((sum, e) => sum + e.hours, 0).toFixed(2);
+            }
+
+            getTotalEarnings() {
+                return (this.getTotalHours() * this.hourlyRate).toFixed(2);
+            }
+
+            monthToString(date) {
+                return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            }
+
+            render() {
+                const root = document.getElementById('root');
+                const daysInMonth = this.getDaysInMonth(this.currentDate);
+                const firstDay = this.getFirstDayOfMonth(this.currentDate);
+                const year = this.currentDate.getFullYear();
+                const month = this.currentDate.getMonth();
+
+                let calendarDays = '';
+                const dayHeaders = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+                // Headers
+                dayHeaders.forEach(day => {
+                    calendarDays += `<div class="day-header">${day}</div>`;
+                });
+
+                // Empty cells before first day
+                for (let i = 0; i < firstDay; i++) {
+                    calendarDays += '<div class="day-cell other-month"></div>';
+                }
+
+                // Days of month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const entries = this.getEntriesForDate(dateStr);
+                    const totalHours = entries.reduce((sum, e) => sum + e.hours, 0);
+                    const isToday = new Date().toDateString() === new Date(dateStr).toDateString();
+
+                    calendarDays += `
+                        <div class="day-cell ${entries.length > 0 ? 'has-entry' : ''} ${isToday ? 'today' : ''}" onclick="tracker.openDayModal('${dateStr}')">
+                            <div class="day-number">${day}</div>
+                            ${entries.length > 0 ? `
+                                <div class="day-hours">${totalHours.toFixed(1)}h</div>
+                                <div class="day-indicator"></div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                const totalHours = this.getTotalHours();
+                const totalEarnings = this.getTotalEarnings(15);
+
+                root.innerHTML = `
+                    <div class="container">
+                        <div class="header">
+                            <h1>⏱️ Pointage des Heures</h1>
+                            <p>Suivi professionnel de vos heures de travail</p>
+                        </div>
+
+                        <div class="month-selector">
+                            <button class="month-btn" onclick="tracker.previousMonth()">‹</button>
+                            <div class="month-display">${this.monthToString(this.currentDate)}</div>
+                            <button class="month-btn" onclick="tracker.nextMonth()">›</button>
+                        </div>
+
+                        <div class="main-grid">
+                            <div class="card">
+                                <h2>📅 Ajouter une Entrée</h2>
+                                <form id="entryForm">
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" id="entryDate" value="${new Date().toISOString().split('T')[0]}" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Heure de début</label>
+                                        <input type="time" id="startTime" value="08:00" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Heure de fin</label>
+                                        <input type="time" id="endTime" value="17:00" required>
+                                    </div>
+
+                                    <button type="submit" class="submit-btn">
+                                        ➕ Enregistrer
+                                    </button>
+
+                                    <div class="form-group" style="margin-top: 1.5rem; border-top: 1px solid var(--light-blue); padding-top: 1.5rem;">
+                                        <label>Tarif horaire (€/h)</label>
+                                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                            <input type="number" id="hourlyRateInput" step="0.50" min="1" value="${this.hourlyRate}" style="flex: 1;">
+                                            <button type="button" class="submit-btn" style="width: auto; padding: 0.75rem 1.2rem; margin: 0;" onclick="tracker.saveHourlyRate(document.getElementById('hourlyRateInput').value)">✓</button>
+                                        </div>
+                                    </div>
+                                </form>
+
+                                <div class="stats-container">
+                                    <div class="stat-box">
+                                        <div class="stat-label">Heures totales</div>
+                                        <div class="stat-value">${totalHours}h</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="stat-label">Gain estimé (${this.hourlyRate}€/h)</div>
+                                        <div class="stat-value">${totalEarnings}€</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <h2>📊 Calendrier</h2>
+                                <div class="calendar-grid">
+                                    ${calendarDays}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card entries-list">
+                            <h2>📝 Historique (${this.entries.length} entrées)</h2>
+                            ${this.entries.length > 0 ? `
+                                <div>
+                                    ${this.entries.map(entry => `
+                                        <div class="entry-item">
+                                            <div class="entry-info">
+                                                <div class="entry-date">${new Date(entry.date).toLocaleDateString('fr-FR')}</div>
+                                                <div class="entry-time">${entry.startTime} - ${entry.endTime}</div>
+                                            </div>
+                                            <div class="entry-hours">${entry.hours}h</div>
+                                            <button class="delete-btn" onclick="tracker.deleteEntry(${entry.id})">🗑️ Supprimer</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <div class="empty-state">
+                                    <p>Aucune entrée enregistrée</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <div id="dayModal" class="modal">
+                        <div class="modal-content">
+                            <h3>Ajouter une entrée</h3>
+                            <form id="dayModalForm">
+                                <div class="form-group">
+                                    <label>Heure de début</label>
+                                    <input type="time" id="modalStartTime" value="08:00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Heure de fin</label>
+                                    <input type="time" id="modalEndTime" value="17:00" required>
+                                </div>
+                                <div class="modal-buttons">
+                                    <button type="button" class="btn-cancel" onclick="tracker.closeModal()">Annuler</button>
+                                    <button type="submit" class="btn-confirm">Ajouter</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+
+                this.attachEventListeners();
+            }
+
+            openDayModal(date) {
+                this.selectedDate = date;
+                const modal = document.getElementById('dayModal');
+                modal.classList.add('active');
+            }
+
+            closeModal() {
+                const modal = document.getElementById('dayModal');
+                modal.classList.remove('active');
+            }
+
+            previousMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+                this.render();
+            }
+
+            nextMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+                this.render();
+            }
+
+            attachEventListeners() {
+                const form = document.getElementById('entryForm');
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.addEntry(
+                            document.getElementById('entryDate').value,
+                            document.getElementById('startTime').value,
+                            document.getElementById('endTime').value
+                        );
+                        form.reset();
+                        document.getElementById('entryDate').valueAsDate = new Date();
+                    });
+                }
+
+                const dayForm = document.getElementById('dayModalForm');
+                if (dayForm) {
+                    dayForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.addEntry(
+                            this.selectedDate,
+                            document.getElementById('modalStartTime').value,
+                            document.getElementById('modalEndTime').value
+                        );
+                        this.closeModal();
+                    });
+                }
+
+                const modal = document.getElementById('dayModal');
+                if (modal) {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            this.closeModal();
+                        }
+                    });
+                }
+            }
+        }
+
+        const tracker = new TimeTracker();
+    </script>
+</body>
+</html>
